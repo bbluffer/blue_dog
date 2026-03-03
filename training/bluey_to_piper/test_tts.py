@@ -26,7 +26,7 @@ async def run(text: str, voice: str, out_path: str) -> None:
 
 def main():
     ap = argparse.ArgumentParser(description="单独测试 TTS：生成一句话的 MP3 试听")
-    ap.add_argument("--text", "-t", default="阮知薇你好，我是布鲁伊。很高兴见到你",
+    ap.add_argument("--text", "-t", default="你好，我是布鲁伊。很高兴见到你",
                     help="要合成的文字")
     ap.add_argument("--voice", "-v", default="zh-CN-YunxiaNeural",
                     help="音色，如 zh-CN-XiaoxiaoNeural；可用 edge-tts --list-voices 查看")
