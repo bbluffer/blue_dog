@@ -78,7 +78,7 @@ void playOnXiaoAi(String songName) {
         deserializeJson(doc, response);
         String musicUrl = doc["url"].as<String>();
         sendDLNACommand(musicUrl);
-        uiShowMusicControl(songName);
+        uiShowMusicControl(songName.c_str());
     } else {
         speakBluey(String(i18n_cant_find_song()));
         setAgentState(IDLE);

@@ -1,0 +1,12 @@
+{
+    "C_Cpp.default.configurationProvider": "ms-vscode.pio",
+    "C_Cpp.default.includePath": [
+        "${workspaceFolder}/include",
+        "${workspaceFolder}/src"
+    ],
+    "C_Cpp.default.defines": [
+        "LV_CONF_INCLUDE_SIMPLE",
+        "LV_CONF_SUPPRESS_DEFINE_CHECK"
+    ],
+    "C_Cpp.errorSquiggles": "enabled"
+}

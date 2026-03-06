@@ -6,6 +6,7 @@
 #include "moonshot.h"
 #include "xiaoai.h"
 #include "skills.h"
+#include "voice.h"
 #include "intent.h"
 
 static String extractSongName(String input) {
@@ -119,10 +120,43 @@ void tellStory(void) {
     speakBluey(story);
 }
 
-void checkWakeWord(void) {
-    (void)0;
+void intentStartListening(void) {
+    setAgentState(LISTENING);
 }
 
+void checkWakeWord(void) {
+    /* 后续可接离线唤醒词（如 ESP-KWS）：检测到唤醒词后 intentStartListening() */
+}
+
+static bool s_listenStarted = false;
+
 void processVoiceInput(void) {
-    (void)0;
+    if (currentState != LISTENING) return;
+    if (!voiceAsrEnabled()) {
+        setAgentState(IDLE);
+        uiUpdateState(String(i18n_idle()));
+        return;
+    }
+    if (!s_listenStarted) {
+        voiceStartRecording();
+        s_listenStarted = true;
+        uiUpdateState(String(i18n_listening()));
+    }
+    if (voicePollRecording()) return;
+    s_listenStarted = false;
+    const uint8_t* data = nullptr;
+    size_t len = 0;
+    voiceGetRecordedData(&data, &len);
+    String text = voiceAsrRequest(data, len);
+    voiceStopRecording();
+    if (text.length() > 0) {
+        char ww[32];
+        voiceGetWakeWord(ww, sizeof(ww));
+        String wws = String(ww);
+        if (wws.length() > 0 && text.startsWith(wws)) text = text.substring(wws.length());
+        text.trim();
+        if (text.length() > 0) handleIntent(text);
+    }
+    setAgentState(IDLE);
+    uiUpdateState(String(i18n_idle()));
 }

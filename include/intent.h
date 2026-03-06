@@ -11,6 +11,8 @@ void intentRegisterBuiltinSkills(void);
 
 void handleIntent(String input);
 void tellStory(void);
+/** 开始语音输入（点麦克风按钮或唤醒词后调用） */
+void intentStartListening(void);
 void checkWakeWord(void);
 void processVoiceInput(void);
 

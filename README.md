@@ -17,9 +17,21 @@
 | USB-C 数据线 | 支持数据的线，用于烧录与供电 |
 | 电脑 | Windows / Mac / Linux |
 
+## 参考与基础（基于 M5CoreS3 与 StackChan）
+
+本 Agent 固件**基于**以下官方项目设计与实现：
+
+| 项目 | 说明 | 本工程用法 |
+|------|------|------------|
+| **[M5CoreS3](https://github.com/m5stack/M5CoreS3)** | M5Stack CoreS3 Arduino 库（官方注明推荐改用 M5GFX + M5Unified） | 通过 **M5Unified** + **M5CoreS3** 作为 `platformio.ini` 依赖，使用 CoreS3 屏幕、触摸、I2S、电源等硬件能力。 |
+| **[StackChan](https://github.com/m5stack/StackChan)** | M5Stack 官方桌面机器人（CoreS3 作为主控，表情/舵机/小智等） | **参考**其脸部表情与交互设计；本工程为 **Arduino + PlatformIO**，StackChan 固件为 **ESP-IDF**（`idf.py build`），故未直接复用其 firmware，而是自实现布鲁伊脸（`bluey_face`）与 Agent 逻辑。 |
+
+- 若要在 **StackChan 官方固件**上直接开发（使用其表情、舵机、iOS 联动等），需使用 [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/) 并克隆 [StackChan firmware](https://github.com/m5stack/StackChan/tree/main/firmware)，在其 `main/` 中接入 Moonshot/TTS/小爱 等逻辑。
+- 本工程选择 **Arduino + PlatformIO**，便于快速迭代、LVGL 界面与现有 TTS/意图/技能架构，并在同一块 CoreS3 上实现“布鲁伊语音 Agent”。
+
 ## 架构概览
 
-- **用户交互**：触摸屏（故事 / 音乐 / 聊天按钮）、后续可接语音唤醒。
+- **用户交互**：触摸屏（故事 / 音乐 / 聊天 + 🎤 语音按钮）、可配置唤醒词（默认「布鲁伊」）+ 云端 ASR。
 - **意图路由**：根据输入跳转到「讲故事」「放音乐」或「聊天」。
 - **讲故事**：Moonshot 生成布鲁伊风格故事 → Edge TTS 代理合成语音 → 本机扬声器播放。
 - **放音乐**：本机 TTS 说「好的，我来播放 xxx」→ 小爱音箱通过 DLNA 播放 QQ 音乐。
@@ -36,16 +48,17 @@
 
 ## 烧录前配置（必改）
 
-在 **`include/config.h`** 中统一修改为你的实际配置：
+- **WiFi**：首次开机若未保存过，会进入 **WiFi 设置** 界面，在屏幕上输入 SSID 和密码后点「保存并连接」，会写入设备 NVS，之后开机自动连接，无需再输。
+- 其余在 **`include/config.h`** 中修改：
 
 ```c
-#define WIFI_SSID         "你的WiFi名称"
-#define WIFI_PASS         "你的WiFi密码"
 #define MOONSHOT_API_KEY  "sk-你的API密钥"
 #define TTS_SERVER_URL    "http://192.168.1.100:8765"
 #define TTS_VOICE         "zh-CN-YunxiaNeural"   /* 可选，Edge 音色 */
 #define XIAOAI_IP         "192.168.1.105"
 #define XIAOAI_PORT       6095
+#define ASR_HTTP_URL      "http://192.168.1.100:9000/asr"  /* 云端 ASR，见 training/asr_proxy.py */
+#define WAKE_WORD_DEFAULT "布鲁伊"
 ```
 
 - **TTS**：使用 Edge TTS 代理。在电脑上运行 `training/bluey_to_piper/edge_tts_proxy.py`（需 `pip install edge-tts`），将 `TTS_SERVER_URL` 设为该机 IP 与端口（默认 8765），设备与电脑同一局域网即可。
@@ -135,8 +148,7 @@ skillsRegister(&SKILL_WEATHER);
 
 ## 可选扩展
 
-- **语音唤醒**：接入 LD3320 或云端唤醒词后，在 `checkWakeWord()` / `processVoiceInput()` 中处理。
-- **麦克风**：CoreS3 自带双麦（ES7210），可接云端 ASR 做语音输入。
+- **语音**：点主界面 🎤 进入聆听，设备录约 4 秒后 POST 到 `ASR_HTTP_URL`，识别结果去掉句首唤醒词后走意图。唤醒词默认「布鲁伊」、可 `voiceSetWakeWord()` 写 NVS 自定义；离线唤醒可后续在 `checkWakeWord()` 里接 KWS。详见 `docs/voice_recognition.md`、`training/asr_proxy.py`。
 
 ## 模块结构（便于维护）
 
@@ -153,6 +165,7 @@ skillsRegister(&SKILL_WEATHER);
 | 意图 | `intent.h` | `intent.cpp` | 内置技能注册、意图路由、讲故事 |
 | 界面 | `ui.h` | `ui.cpp` | LVGL 主界面、状态栏、弹窗 |
 | 布鲁伊脸 | `bluey_face.h` | `bluey_face.cpp` | 脸部与嘴巴动画、挥手爪 |
+| 语音 | `voice.h` | `voice.cpp` | 麦克风 I2S 录音、唤醒词 NVS、云端 ASR 请求 |
 
 主入口仅做初始化和事件循环：**`src/main.cpp`**。
 

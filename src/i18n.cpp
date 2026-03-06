@@ -9,6 +9,7 @@
 const char* i18n_idle(void) { return PICK("待机", "Idle"); }
 const char* i18n_speaking(void) { return PICK("说话中...", "Speaking..."); }
 const char* i18n_thinking(void) { return PICK("思考中...", "Thinking..."); }
+const char* i18n_listening(void) { return PICK("在听…", "Listening…"); }
 const char* i18n_telling_story(void) { return PICK("讲故事...", "Telling story..."); }
 const char* i18n_playing_music(void) { return PICK("播放音乐", "Playing music"); }
 
@@ -30,6 +31,11 @@ const char* i18n_story_intro(void) { return PICK("我来给你讲个故事吧！
 const char* i18n_wifi_connecting(void) { return PICK("连接WiFi", "Connecting WiFi"); }
 const char* i18n_wifi_ok(void) { return PICK("WiFi已连接", "WiFi connected"); }
 const char* i18n_wifi_fail(void) { return PICK("WiFi连接失败", "WiFi failed"); }
+
+const char* i18n_wifi_setup_title(void) { return PICK("WiFi 设置", "WiFi Setup"); }
+const char* i18n_wifi_ssid_hint(void) { return PICK("WiFi 名称", "SSID"); }
+const char* i18n_wifi_pass_hint(void) { return PICK("密码", "Password"); }
+const char* i18n_wifi_save_btn(void) { return PICK("保存并连接", "Save & Connect"); }
 
 // 需要拼接 "播放: xxx" / "Playing: xxx"，调用方用 String 拼
 const char* i18n_play_label(const char* name) {

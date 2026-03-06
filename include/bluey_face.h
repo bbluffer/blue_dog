@@ -1,18 +1,31 @@
 /**
- * 布鲁伊脸部与嘴巴动画、挥手爪
+ * 首页机器人脸（参考 Stack-chan：两圆点眼睛 + 一条线嘴巴）
+ * 支持表情与说话时嘴巴动画
  */
 #ifndef BLUE_DOG_BLUEY_FACE_H
 #define BLUE_DOG_BLUEY_FACE_H
 
 #include <lvgl.h>
 
+/** 表情（参考 stack-chan/m5stack-avatar Expression） */
+typedef enum {
+    FACE_NEUTRAL,
+    FACE_HAPPY,
+    FACE_SAD,
+    FACE_SLEEPY,
+    FACE_ANGRY
+} face_expression_t;
+
 void createBlueyFace(lv_obj_t* parent);
 
-/** 开始说话时调用：显示爪子、张嘴 */
+/** 设置表情 */
+void blueyFaceSetExpression(face_expression_t exp);
+
+/** 开始说话：嘴巴开合动画 */
 void blueyFaceOnSpeakStart(void);
-/** 说完时调用：闭嘴、隐藏爪子 */
+/** 说完：恢复闭嘴 */
 void blueyFaceOnSpeakEnd(void);
-/** 说话过程中每帧调用：嘴型切换、挥手（返回是否正在说话） */
+/** 说话过程中每帧调用，返回是否正在说话 */
 bool blueyFaceTick(void);
 
 #endif /* BLUE_DOG_BLUEY_FACE_H */

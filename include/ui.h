@@ -16,8 +16,15 @@ void uiShowMusicControl(const char* songName);
 void uiSetStoryCallback(void (*cb)(void));
 void uiSetMusicPlayCallback(void (*cb)(String));
 void uiSetChatSubmitCallback(void (*cb)(String));
+/** 点击语音按钮时调用（进入聆听状态） */
+void uiSetVoiceClickCallback(void (*cb)(void));
 
 void uiShowMusicInput(void);
 void uiShowChatInput(void);
+
+/** 首次开机无 WiFi 凭证时：显示 SSID/密码输入界面；保存时调用 onSaved(ssid, pass) */
+typedef void (*WifiSetupSavedFn)(const char* ssid, const char* pass);
+void uiSetWifiSetupCallback(WifiSetupSavedFn cb);
+void uiShowWifiSetupScreen(void);
 
 #endif /* BLUE_DOG_UI_H */

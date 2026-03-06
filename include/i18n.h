@@ -9,6 +9,7 @@
 const char* i18n_idle(void);
 const char* i18n_speaking(void);
 const char* i18n_thinking(void);
+const char* i18n_listening(void);  /* 在听… / Listening… */
 const char* i18n_telling_story(void);
 const char* i18n_playing_music(void);
 const char* i18n_play_label(const char* name);  // "播放: xxx" / "Playing: xxx"
@@ -35,5 +36,11 @@ const char* i18n_story_intro(void);     // 我来给你讲个故事吧！/ Let m
 const char* i18n_wifi_connecting(void);
 const char* i18n_wifi_ok(void);
 const char* i18n_wifi_fail(void);
+
+// WiFi 首次设置界面
+const char* i18n_wifi_setup_title(void);   // WiFi 设置 / WiFi Setup
+const char* i18n_wifi_ssid_hint(void);    // WiFi 名称 / SSID
+const char* i18n_wifi_pass_hint(void);     // 密码 / Password
+const char* i18n_wifi_save_btn(void);     // 保存并连接 / Save & Connect
 
 #endif /* BLUE_DOG_I18N_H */
